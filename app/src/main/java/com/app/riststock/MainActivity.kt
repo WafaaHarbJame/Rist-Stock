@@ -9,6 +9,7 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.text.Editable
+import android.text.InputType
 import android.text.TextWatcher
 import android.util.Log
 import android.view.KeyEvent
@@ -84,6 +85,14 @@ class MainActivity : ActivityBase() {
         langID = user?.langId ?: "ar"
 
         Log.d(javaClass.simpleName, "Log groupId $groupId")
+
+
+        binding.barcodeTv.apply {
+            isSingleLine = true
+            imeOptions = EditorInfo.IME_ACTION_SEARCH
+            setRawInputType(InputType.TYPE_CLASS_TEXT)
+        }
+
 
         if (UtilityApp.isFirstRun) {
             val intent = Intent(activiy, ChangeUrlActivity::class.java)
@@ -369,6 +378,15 @@ class MainActivity : ActivityBase() {
 //        }
 
         binding.barcodeTv.setOnEditorActionListener { v, actionId, event ->
+            Log.d(
+                "BARCODE_DEBUG",
+                "actionId=$actionId, event=$event"
+            )
+
+            Log.d("SEditText barcodeTv", "Log barcodeTv  actionId = $actionId")
+            Log.d("SEditText barcodeTv", "Log barcodeTv  event = $event")
+            Log.d("SEditText barcodeTv", "Log  barcodeTv imeOptions = ${v.imeOptions}")
+
 
             val isSearchAction =
                 actionId == EditorInfo.IME_ACTION_SEARCH ||
@@ -390,6 +408,7 @@ class MainActivity : ActivityBase() {
 
         binding.barcodeTv.setOnKeyListener { _, keyCode, event ->
 
+
             if (keyCode == KeyEvent.KEYCODE_TAB &&
                 event.action == KeyEvent.ACTION_UP
             ) {
@@ -403,6 +422,7 @@ class MainActivity : ActivityBase() {
 
         binding.addQuantityTv.setOnEditorActionListener(OnEditorActionListener { v, actionId, _ ->
             quantity = binding.addQuantityTv.text.toString().toDoubleOrNull() ?: 0.0
+
             if (actionId == EditorInfo.IME_ACTION_DONE && quantity != 0.0) {
                 if (!binding.addQuantityTv.text.isNullOrEmpty()) {
                     hideSoftKeyboard(activiy)
