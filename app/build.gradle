@@ -14,8 +14,8 @@ android {
         applicationId "com.app.riststock"
         minSdk 21
         targetSdk 34
-        versionCode 20
-        versionName "3.20"
+        versionCode 21
+        versionName "3.21"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables.useSupportLibrary = true
         multiDexEnabled true

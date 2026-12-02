@@ -11,6 +11,7 @@ import android.os.Looper
 import android.text.Editable
 import android.text.TextWatcher
 import android.util.Log
+import android.view.KeyEvent
 import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
@@ -341,22 +342,33 @@ class MainActivity : ActivityBase() {
 //        })
 
 
-        binding.barcodeTv.setOnEditorActionListener(OnEditorActionListener { v, actionId, _ ->
+        binding.barcodeTv.setOnEditorActionListener { v, actionId, event ->
 
-            barcodeText = binding.barcodeTv.text.toString()
-            if (actionId == EditorInfo.IME_ACTION_SEARCH && barcodeText.toString().isNotEmpty()) {
-                if (!binding.barcodeTv.text.isNullOrEmpty()) {
+            val isEnter = event?.keyCode == KeyEvent.KEYCODE_ENTER &&
+                    event.action == KeyEvent.ACTION_UP
+
+            if (actionId == EditorInfo.IME_ACTION_SEARCH ||
+                actionId == EditorInfo.IME_ACTION_DONE ||
+                isEnter
+            ) {
+
+                val barcodeText = binding.barcodeTv.text.toString().trim()
+
+                if (barcodeText.isNotEmpty()) {
                     hideSoftKeyboard(activiy)
-                    getProductData(userId, barcodeText, langID,false)
+                    getProductData(userId, barcodeText, langID, false)
                 } else {
                     Toast(getString(R.string.enter_barcode))
                     binding.barcodeTv.error = getString(R.string.enter_barcode)
+
+                    binding.barcodeTv.error = getString(R.string.enter_barcode)
                 }
 
-                return@OnEditorActionListener true
+                return@setOnEditorActionListener true
             }
+
             false
-        })
+        }
 
 
         binding.addQuantityTv.setOnEditorActionListener(OnEditorActionListener { v, actionId, _ ->
