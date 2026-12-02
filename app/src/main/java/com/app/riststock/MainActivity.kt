@@ -107,7 +107,7 @@ class MainActivity : ActivityBase() {
                 val bundle = result.data?.extras
                 barcodeText = bundle?.getString(Constants.code).toString()
                 hideSoftKeyboard(activiy)
-                getProductData(userId, barcodeText, langID,false)
+                getProductData(userId, barcodeText, langID, false)
 
             }
 
@@ -143,7 +143,6 @@ class MainActivity : ActivityBase() {
     private fun initTextListener() {
 
 
-
 //        binding.addQuantityTv.setOnEditorActionListener(OnEditorActionListener { v, actionId, _ ->
 //            barcodeText = binding.barcodeTv.text.toString()
 //            if (actionId == EditorInfo.IME_ACTION_DONE && barcodeText.toString().isNotEmpty()) {
@@ -159,7 +158,6 @@ class MainActivity : ActivityBase() {
 //            }
 //            false
 //        })
-
 
 
         val textListener = object : TextWatcher {
@@ -266,12 +264,12 @@ class MainActivity : ActivityBase() {
         binding.addBut.setOnClickListener {
             if (isValidForm()) {
                 binding.addBut.isEnabled = false
-                quantity = binding.addQuantityTv.text.toString().toDoubleOrNull()?:0.0
+                quantity = binding.addQuantityTv.text.toString().toDoubleOrNull() ?: 0.0
                 addProductAsUser(quantity)
 //                if(counter==0){
 //                    counter++
 
-               // }
+                // }
 
 
             }
@@ -342,28 +340,47 @@ class MainActivity : ActivityBase() {
 //        })
 
 
+//        binding.barcodeTv.setOnEditorActionListener { v, actionId, event ->
+//
+//            val isEnter = event?.keyCode == KeyEvent.KEYCODE_ENTER &&
+//                    event.action == KeyEvent.ACTION_UP
+//
+//            if (actionId == EditorInfo.IME_ACTION_SEARCH ||
+//                actionId == EditorInfo.IME_ACTION_DONE ||
+//                isEnter
+//            ) {
+//
+//                val barcodeText = binding.barcodeTv.text.toString().trim()
+//
+//                if (barcodeText.isNotEmpty()) {
+//                    hideSoftKeyboard(activiy)
+//                    getProductData(userId, barcodeText, langID, false)
+//                } else {
+//                    Toast(getString(R.string.enter_barcode))
+//                    binding.barcodeTv.error = getString(R.string.enter_barcode)
+//
+//                    binding.barcodeTv.error = getString(R.string.enter_barcode)
+//                }
+//
+//                return@setOnEditorActionListener true
+//            }
+//
+//            false
+//        }
+
         binding.barcodeTv.setOnEditorActionListener { v, actionId, event ->
 
-            val isEnter = event?.keyCode == KeyEvent.KEYCODE_ENTER &&
-                    event.action == KeyEvent.ACTION_UP
+            val isSearchAction =
+                actionId == EditorInfo.IME_ACTION_SEARCH ||
+                        actionId == EditorInfo.IME_ACTION_DONE ||
+                        actionId == EditorInfo.IME_ACTION_GO
 
-            if (actionId == EditorInfo.IME_ACTION_SEARCH ||
-                actionId == EditorInfo.IME_ACTION_DONE ||
-                isEnter
-            ) {
+            val isEnterKey =
+                event?.keyCode == KeyEvent.KEYCODE_ENTER &&
+                        event.action == KeyEvent.ACTION_UP
 
-                val barcodeText = binding.barcodeTv.text.toString().trim()
-
-                if (barcodeText.isNotEmpty()) {
-                    hideSoftKeyboard(activiy)
-                    getProductData(userId, barcodeText, langID, false)
-                } else {
-                    Toast(getString(R.string.enter_barcode))
-                    binding.barcodeTv.error = getString(R.string.enter_barcode)
-
-                    binding.barcodeTv.error = getString(R.string.enter_barcode)
-                }
-
+            if (isSearchAction || isEnterKey) {
+                searchBarcode()
                 return@setOnEditorActionListener true
             }
 
@@ -371,9 +388,22 @@ class MainActivity : ActivityBase() {
         }
 
 
+        binding.barcodeTv.setOnKeyListener { _, keyCode, event ->
+
+            if (keyCode == KeyEvent.KEYCODE_TAB &&
+                event.action == KeyEvent.ACTION_UP
+            ) {
+                searchBarcode()
+                true
+            } else {
+                false
+            }
+        }
+
+
         binding.addQuantityTv.setOnEditorActionListener(OnEditorActionListener { v, actionId, _ ->
-            quantity = binding.addQuantityTv.text.toString().toDoubleOrNull()?:0.0
-            if (actionId == EditorInfo.IME_ACTION_DONE && quantity!=0.0) {
+            quantity = binding.addQuantityTv.text.toString().toDoubleOrNull() ?: 0.0
+            if (actionId == EditorInfo.IME_ACTION_DONE && quantity != 0.0) {
                 if (!binding.addQuantityTv.text.isNullOrEmpty()) {
                     hideSoftKeyboard(activiy)
                     addProductAsUser(quantity)
@@ -522,7 +552,7 @@ class MainActivity : ActivityBase() {
     }
 
     private fun clearData() {
-        counter=0
+        counter = 0
         barcodeText = ""
         itemCode = ""
         binding.barcodeTv.requestFocus()
@@ -564,8 +594,8 @@ class MainActivity : ActivityBase() {
         initButtons()
     }
 
-    private fun getProductData(userId: Int, barcode: String?, lang_id: String?,fromScan:Boolean) {
-            Log.d("gg","Log getProductData url "+url.plus("Products"))
+    private fun getProductData(userId: Int, barcode: String?, lang_id: String?, fromScan: Boolean) {
+        Log.d("gg", "Log getProductData url " + url.plus("Products"))
         if (fromScan) {
             if (lastBarcode == barcode) return // Prevent duplicate calls
             lastBarcode = barcode // Update the last scanned barcode
@@ -582,7 +612,10 @@ class MainActivity : ActivityBase() {
                 ProductResultsModel::class.java,
                 object : ParsedRequestListener<ProductResultsModel> {
                     override fun onResponse(productsModel: ProductResultsModel?) {
-                        Log.d("gg","Log getProductData params  "+userId+areaId+barcode+lang_id)
+                        Log.d(
+                            "gg",
+                            "Log getProductData params  " + userId + areaId + barcode + lang_id
+                        )
 
                         GlobalData.hideProgressDialog()
                         //62810064095696281006409569
@@ -611,7 +644,12 @@ class MainActivity : ActivityBase() {
 
                             itemCode = productsModel.data?.itemCode
 
-                            Log.d("gg","Log getProductData  productsModel.data"+Gson().toJson(productsModel.data))
+                            Log.d(
+                                "gg",
+                                "Log getProductData  productsModel.data" + Gson().toJson(
+                                    productsModel.data
+                                )
+                            )
 
 
                             initData(productsModel.data, barcode)
@@ -796,5 +834,17 @@ class MainActivity : ActivityBase() {
 
     }
 
+    private fun searchBarcode() {
+        val barcodeText = binding.barcodeTv.text.toString().trim()
+
+        if (barcodeText.isNotEmpty()) {
+            hideSoftKeyboard(activiy)
+            getProductData(userId, barcodeText, langID, false)
+        } else {
+            Toast(getString(R.string.enter_barcode))
+
+            binding.barcodeTv.error = getString(R.string.enter_barcode)
+        }
+    }
 
 }
